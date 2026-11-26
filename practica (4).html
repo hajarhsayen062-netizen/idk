@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>POKÉDEX TERMINAL // ¿Quién es ese Pokémon?</title>
+</head>
+<body style="background-color: #0d1017; color: #f0f6fc; font-family: 'Courier New', Courier, monospace; margin: 0; padding: 20px; text-align: center;">
+
+    <!-- CABECERA -->
+    <div style="max-width: 720px; margin: 0 auto 16px auto; background-color: #c62828; border: 3px solid #ffffff; border-radius: 16px; padding: 14px 18px; box-shadow: 0 0 20px rgba(198, 40, 40, 0.45);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; font-weight: bold;">
+            <span>● SENSOR ACTIVO</span>
+            <span>BASE DE DATOS: 20 ESPECIES</span>
+            <span>v3.2</span>
+        </div>
+        <h1 style="margin: 0; font-size: 24px; color: #ffeb3b; text-shadow: 2px 2px #102a43;">
+            ¿QUIÉN ES ESE POKÉMON? // EDICIÓN EXTENDIDA
+        </h1>
+    </div>
+
+    <!-- SELECTOR DE MODO Y DIFICULTAD -->
+    <div style="max-width: 720px; margin: 0 auto 14px auto; background-color: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: center; font-size: 13px;">
+        <span><b>MODO:</b></span>
+        <button id="btn-modo-clasico" onclick="cambiarModo('clasico')" style="padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-family: inherit; font-weight: bold; background-color: #58a6ff; color: #0d1017;">
+            Clásico (3 intentos)
+        </button>
+        <button id="btn-modo-reloj" onclick="cambiarModo('reloj')" style="padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-family: inherit; font-weight: bold; background-color: #21262d; color: #f0f6fc;">
+            Contrarreloj (20s)
+        </button>
+        <button onclick="mostrarGlosario()" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #d2a8ff; cursor: pointer; font-family: inherit; font-weight: bold; background-color: transparent; color: #d2a8ff;">
+            Definiciones y Tipos
+        </button>
+    </div>
+
+    <!-- MARCADOR -->
+    <div style="max-width: 720px; margin: 0 auto 16px auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background-color: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 10px; font-weight: bold; font-size: 14px;">
+        <div style="color: #3fb950;">PUNTOS: <span id="puntos">0</span></div>
+        <div style="color: #d29922;">RACHA: <span id="racha">0</span></div>
+        <div style="color: #58a6ff;">INTENTOS: <span id="intentos">3</span></div>
+        <div style="color: #ff7b72;">TIEMPO: <span id="tiempo">--</span></div>
+    </div>
+
+    <!-- GLOSARIO DESPLEGABLE DE DEFINICIONES -->
+    <div id="glosario" style="display: none; max-width: 720px; margin: 0 auto 16px auto; background-color: #11161d; border: 2px dashed #d2a8ff; border-radius: 12px; padding: 14px; text-align: left; font-size: 13px; line-height: 1.55;">
+        <div style="color: #d2a8ff; font-weight: bold; margin-bottom: 6px;">// DEFINICIONES DEL SISTEMA</div>
+        <div><b>Doble tipo:</b> Especie que combina dos elementos (por ejemplo, Fuego/Volador), compartiendo fortalezas y debilidades de ambos.</div>
+        <div><b>Habilidad:</b> Rasgo pasivo o efecto especial propio de la especie que influye en combate o exploración.</div>
+        <div><b>Racha:</b> Número de aciertos seguidos sin fallar; sube tu multiplicador de puntos extra.</div>
+        <div><b>Comodín de letras:</b> Revela la primera y última letra junto con la longitud total del nombre.</div>
+    </div>
+
+    <!-- PANTALLA PRINCIPAL -->
+    <div style="max-width: 720px; margin: 0 auto 20px auto; background-color: #131d26; border: 3px solid #58a6ff; border-radius: 16px; padding: 20px; box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.75);">
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #8b949e; margin-bottom: 10px;">
+            <span id="pista-gen">REGIÓN: ???</span>
+            <span id="pista-hab">HABILIDAD: ???</span>
+        </div>
+
+        <div id="pista-tipo" style="background-color: #1f2d3d; display: inline-block; padding: 6px 14px; border-radius: 20px; font-weight: bold; color: #ffeb3b; margin-bottom: 12px; font-size: 14px;">
+            Tipo: ???
+        </div>
+
+        <p id="pista-desc" style="font-size: 15px; line-height: 1.55; color: #ffffff; min-height: 54px; margin: 8px 0;">
+            Cargando registro...
+        </p>
+
+        <div id="pista-extra" style="color: #d2a8ff; font-size: 13px; margin-top: 8px; min-height: 20px;"></div>
+        <div id="pista-letras" style="color: #79c0ff; font-size: 13px; margin-top: 4px; min-height: 20px; letter-spacing: 2px;"></div>
+
+        <!-- INPUT Y CONTROLES -->
+        <div style="margin-top: 18px;">
+            <input type="text" id="respuesta" placeholder="Escribe el nombre del Pokémon..." autocomplete="off"
+                style="padding: 10px; font-size: 15px; font-family: inherit; border-radius: 8px; border: 2px solid #58a6ff; background-color: #0d1017; color: #ffffff; width: 65%; text-align: center;">
+            <div style="margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;">
+                <button onclick="comprobar()" style="padding: 10px 18px; font-size: 14px; font-weight: bold; font-family: inherit; background-color: #3fb950; color: #0d1017; border: none; border-radius: 8px; cursor: pointer;">
+                    ADIVINAR
+                </button>
+                <button onclick="darPista()" style="padding: 10px 14px; font-size: 14px; font-weight: bold; font-family: inherit; background-color: #d29922; color: #0d1017; border: none; border-radius: 8px; cursor: pointer;">
+                    PISTA EXTRA
+                </button>
+                <button onclick="comodinLetras()" style="padding: 10px 14px; font-size: 14px; font-weight: bold; font-family: inherit; background-color: #a371f7; color: #0d1017; border: none; border-radius: 8px; cursor: pointer;">
+                    VER LETRAS
+                </button>
+                <button onclick="pasarTurno()" style="padding: 10px 14px; font-size: 14px; font-weight: bold; font-family: inherit; background-color: #30363d; color: #f0f6fc; border: none; border-radius: 8px; cursor: pointer;">
+                    PASAR
+                </button>
+            </div>
+        </div>
+
+        <div id="mensaje" style="margin-top: 16px; font-size: 15px; font-weight: bold; min-height: 24px;"></div>
+
+        <button id="btn-siguiente" onclick="siguientePokemon()" style="display: none; margin: 14px auto 0 auto; padding: 10px 22px; font-size: 14px; font-weight: bold; font-family: inherit; background-color: #58a6ff; color: #0d1017; border: none; border-radius: 8px; cursor: pointer;">
+            SIGUIENTE REGISTRO &gt;&gt;
+        </button>
+    </div>
+
+    <script>
+        const pokedex = [
+            { nombre: "PIKACHU", tipo: "Eléctrico", gen: "Kanto", hab: "Elec. Estática", desc: "Almacena electricidad en las bolsas de sus mejillas y descarga chispas cuando se siente amenazado.", extra: "Evoluciona con Piedra Trueno." },
+            { nombre: "GENGAR", tipo: "Fantasma / Veneno", gen: "Kanto", hab: "Cuerpo Maldito", desc: "Se oculta en las sombras y enfría el ambiente a su alrededor mientras observa a quien pasa.", extra: "Evolución final de Gastly." },
+            { nombre: "CHARIZARD", tipo: "Fuego / Volador", gen: "Kanto", hab: "Mar Llamas", desc: "Expulsa llamas de alta temperatura desde su boca; la intensidad de su cola refleja su energía vital.", extra: "Posee formas Mega X y Mega Y." },
+            { nombre: "EEVEE", tipo: "Normal", gen: "Kanto", hab: "Fuga / Adaptable", desc: "Posee una estructura genética inestable que le permite mutar y adaptarse a entornos muy distintos.", extra: "Cuenta con ocho evoluciones clásicas." },
+            { nombre: "BULBASAUR", tipo: "Planta / Veneno", gen: "Kanto", hab: "Espesura", desc: "Lleva una semilla en el lomo que crece a medida que absorbe luz solar y nutrientes.", extra: "Es el número 001 de la Pokédex nacional." },
+            { nombre: "LUCARIO", tipo: "Lucha / Acero", gen: "Sinnoh", hab: "Foco Interno", desc: "Percibe el aura de otros seres vivos incluso a distancia y concentra esa energía en combate.", extra: "Evoluciona de Riolu con alta amistad de día." },
+            { nombre: "SNORLAX", tipo: "Normal", gen: "Kanto", hab: "Inmunidad / Sebo", desc: "Come grandes cantidades de alimento y pasa la mayor parte del día durmiendo en lugares amplios.", extra: "Su estómago digiere casi cualquier cosa." },
+            { nombre: "GRENINJA", tipo: "Agua / Siniestro", gen: "Kalos", hab: "Torrente / Mutatipo", desc: "Se mueve con agilidad sigilosa y comprime agua hasta formar estrellas arrojadizas afiladas.", extra: "Evolución final de Froakie." },
+            { nombre: "MIMIKYU", tipo: "Fantasma / Hada", gen: "Alola", hab: "Disfraz", desc: "Cubre su cuerpo real con un saco pintado para parecerse a Pikachu y evitar que quienes lo miran sufran daños.", extra: "Su disfraz absorbe un golpe inicial." },
+            { nombre: "GARDEVOIR", tipo: "Psíquico / Hada", gen: "Hoenn", hab: "Sincronía / Rastro", desc: "Lee las emociones de su entrenador y es capaz de crear pequeños agujeros gravitatorios para protegerlo.", extra: "Evoluciona de Kirlia al nivel 30." },
+            { nombre: "UMBREON", tipo: "Siniestro", gen: "Johto", hab: "Sincronía", desc: "Los anillos de su pelaje brillan bajo la luz lunar y puede expulsar un sudor tóxico al sentirse acorralado.", extra: "Evoluciona de Eevee de noche por amistad." },
+            { nombre: "DRAGONITE", tipo: "Dragón / Volador", gen: "Kanto", hab: "Foco Interno", desc: "A pesar de su tamaño y fuerza, tiene un carácter bondadoso y ayuda a marineros perdidos en tormentas.", extra: "Evolución final de Dratini." },
+            { nombre: "SYLVEON", tipo: "Hada", gen: "Kalos", hab: "Gran Encanto", desc: "Usa apéndices en forma de cinta para calmar conflictos y transmitir tranquilidad a quienes lo rodean.", extra: "Evoluciona de Eevee con amistad y movimiento de tipo Hada." },
+            { nombre: "TYRANITAR", tipo: "Roca / Siniestro", gen: "Johto", hab: "Chorro Arena", desc: "Su coraza es casi impenetrable y sus pasos pueden provocar temblores que alteran el terreno cercano.", extra: "Evoluciona de Pupitar al nivel 55." },
+            { nombre: "ALAKAZAM", tipo: "Psíquico", gen: "Kanto", hab: "Sincronía / Fuerza Mental", desc: "Su cerebro realiza cálculos constantes a gran velocidad y su coeficiente intelectual supera el de una supercomputadora.", extra: "Sostiene cucharas cargadas de energía psíquica." },
+            { nombre: "LAPRAS", tipo: "Agua / Hielo", gen: "Kanto", hab: "Absorbe Agua / Caparazón", desc: "Entiende el habla humana y transporta personas sobre su caparazón mientras emite cantos melodiosos.", extra: "Muy pacífico y habitual en aguas frías." },
+            { nombre: "JOLTEON", tipo: "Eléctrico", gen: "Kanto", hab: "Absorbe Elec.", desc: "Eriza su pelaje cargado de electricidad estática y libera descargas potentes cuando está irritado.", extra: "Evolución eléctrica de Eevee." },
+            { nombre: "METAGROSS", tipo: "Acero / Psíquico", gen: "Hoenn", hab: "Cuerpo Puro", desc: "Al unir cuatro cerebros en red, calcula trayectorias y movimientos rivales en fracciones de segundo.", extra: "Flota usando magnetismo." },
+            { nombre: "ESPEON", tipo: "Psíquico", gen: "Johto", hab: "Espejo Mágico", desc: "La gema de su frente resuena con energía psíquica y le permite anticipar ataques antes de que ocurran.", extra: "Evolución psíquica de Eevee de día." },
+            { nombre: "RAYQUAZA", tipo: "Dragón / Volador", gen: "Hoenn", hab: "Esclusa de Aire", desc: "Habita en las capas altas de la atmósfera y desciende en ocasiones excepcionales para calmar choques entre titanes.", extra: "Pokémon legendario de la tercera generación." }
+        ];
+
+        let actual = {};
+        let puntos = 0;
+        let racha = 0;
+        let intentos = 3;
+        let modo = "clasico";
+        let tiempoRestante = 20;
+        let temporizador = null;
+        let terminado = false;
+
+        function cambiarModo(nuevoModo) {
+            modo = nuevoModo;
+            document.getElementById("btn-modo-clasico").style.backgroundColor = modo === "clasico" ? "#58a6ff" : "#21262d";
+            document.getElementById("btn-modo-clasico").style.color = modo === "clasico" ? "#0d1017" : "#f0f6fc";
+            document.getElementById("btn-modo-reloj").style.backgroundColor = modo === "reloj" ? "#58a6ff" : "#21262d";
+            document.getElementById("btn-modo-reloj").style.color = modo === "reloj" ? "#0d1017" : "#f0f6fc";
+            siguientePokemon();
+        }
+
+        function mostrarGlosario() {
+            const box = document.getElementById("glosario");
+            box.style.display = box.style.display === "none" ? "block" : "none";
+        }
+
+        function iniciarReloj() {
+            clearInterval(temporizador);
+            if (modo !== "reloj") {
+                document.getElementById("tiempo").innerText = "--";
+                return;
+            }
+            tiempoRestante = 20;
+            document.getElementById("tiempo").innerText = tiempoRestante + "s";
+            temporizador = setInterval(() => {
+                if (terminado) {
+                    clearInterval(temporizador);
+                    return;
+                }
+                tiempoRestante -= 1;
+                document.getElementById("tiempo").innerText = tiempoRestante + "s";
+                if (tiempoRestante <= 0) {
+                    clearInterval(temporizador);
+                    terminado = true;
+                    racha = 0;
+                    document.getElementById("racha").innerText = racha;
+                    document.getElementById("mensaje").style.color = "#ff7b72";
+                    document.getElementById("mensaje").innerText = "¡Tiempo agotado! Era " + actual.nombre + ".";
+                    document.getElementById("btn-siguiente").style.display = "block";
+                }
+            }, 1000);
+        }
+
+        function siguientePokemon() {
+            terminado = false;
+            intentos = 3;
+            document.getElementById("intentos").innerText = intentos;
+            document.getElementById("mensaje").innerText = "";
+            document.getElementById("pista-extra").innerText = "";
+            document.getElementById("pista-letras").innerText = "";
+            document.getElementById("respuesta").value = "";
+            document.getElementById("btn-siguiente").style.display = "none";
+
+            const indice = Math.floor(Math.random() * pokedex.length);
+            actual = pokedex[indice];
+
+            document.getElementById("pista-gen").innerText = "REGIÓN: " + actual.gen.toUpperCase();
+            document.getElementById("pista-hab").innerText = "HABILIDAD: " + actual.hab;
+            document.getElementById("pista-tipo").innerText = "Tipo: " + actual.tipo;
+            document.getElementById("pista-desc").innerText = actual.desc;
+            document.getElementById("respuesta").focus();
+
+            iniciarReloj();
+        }
+
+        function darPista() {
+            if (!terminado) {
+                document.getElementById("pista-extra").innerText = "Pista: " + actual.extra;
+            }
+        }
+
+        function comodinLetras() {
+            if (!terminado) {
+                const n = actual.nombre;
+                const inicial = n[0];
+                const final = n[n.length - 1];
+                const guiones = inicial + " " + "_ ".repeat(Math.max(0, n.length - 2)) + final;
+                document.getElementById("pista-letras").innerText = "Patrón (" + n.length + " letras): " + guiones.trim();
+            }
+        }
+
+        function pasarTurno() {
+            if (terminado) return;
+            clearInterval(temporizador);
+            terminado = true;
+            racha = 0;
+            document.getElementById("racha").innerText = racha;
+            document.getElementById("mensaje").style.color = "#d29922";
+            document.getElementById("mensaje").innerText = "Registro omitido. Era " + actual.nombre + ".";
+            document.getElementById("btn-siguiente").style.display = "block";
+        }
+
+        function comprobar() {
+            if (terminado) return;
+
+            const input = document.getElementById("respuesta").value.trim().toUpperCase();
+            const msg = document.getElementById("mensaje");
+            if (input === "") return;
+
+            if (input === actual.nombre) {
+                clearInterval(temporizador);
+                racha += 1;
+                const bonusRacha = (racha - 1) * 5;
+                const bonusTiempo = modo === "reloj" ? tiempoRestante : 0;
+                const ganados = 10 + bonusRacha + bonusTiempo;
+
+                puntos += ganados;
+                document.getElementById("puntos").innerText = puntos;
+                document.getElementById("racha").innerText = racha;
+                msg.style.color = "#3fb950";
+                msg.innerText = "Correcto: " + actual.nombre + " (+" + ganados + " pts)";
+                terminado = true;
+                document.getElementById("btn-siguiente").style.display = "block";
+            } else {
+                intentos -= 1;
+                document.getElementById("intentos").innerText = intentos;
+                if (intentos > 0) {
+                    msg.style.color = "#ff7b72";
+                    msg.innerText = "Nombre incorrecto. Te quedan " + intentos + " intentos.";
+                } else {
+                    clearInterval(temporizador);
+                    racha = 0;
+                    document.getElementById("racha").innerText = racha;
+                    msg.style.color = "#ff7b72";
+                    msg.innerText = "Sin intentos restantes. Era " + actual.nombre + ".";
+                    terminado = true;
+                    document.getElementById("btn-siguiente").style.display = "block";
+                }
+            }
+        }
+
+        document.getElementById("respuesta").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                comprobar();
+            }
+        });
+
+        siguientePokemon();
+    </script>
+
+</body>
+</html>
